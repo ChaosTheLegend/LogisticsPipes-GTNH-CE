@@ -21,6 +21,11 @@ public class LogisticsPipesLateMixins implements ILateMixinLoader {
     @Override
     public List<String> getMixins(Set<String> loadedMods) {
         List<String> mixins = new ArrayList<>();
+        // same mods the BuildCraft proxy needs (ProxyManager); drop this line to run LP with no BC hooks at all
+        if (loadedMods.contains("BuildCraft|Transport") && loadedMods.contains("BuildCraft|Silicon")
+                && loadedMods.contains("BuildCraft|Robotics")) {
+            mixins.add("buildcraft.MixinLogisticsTileGenericPipe");
+        }
         if (loadedMods.contains("ComputerCraft")) {
             mixins.add("computercraft.MixinLuaJLuaMachine");
         }

@@ -56,7 +56,6 @@ import logisticspipes.crafting.requesttable.mk2.RequestTableMk2Pipe;
 import logisticspipes.interfaces.IBlockShapedPipe;
 import logisticspipes.items.ItemDisk;
 import logisticspipes.items.ItemHUDArmor;
-import logisticspipes.items.ItemLegacyWrench;
 import logisticspipes.items.ItemLogisticsPipe;
 import logisticspipes.items.ItemModule;
 import logisticspipes.items.ItemParts;
@@ -66,6 +65,7 @@ import logisticspipes.items.ItemPipeSignCreator;
 import logisticspipes.items.ItemUpgrade;
 import logisticspipes.items.LogisticsBrokenItem;
 import logisticspipes.items.LogisticsFluidContainer;
+import logisticspipes.items.ItemLegacyWrench;
 import logisticspipes.items.LogisticsItemCard;
 import logisticspipes.items.LogisticsSolidBlockItem;
 import logisticspipes.items.RemoteOrderer;
@@ -175,10 +175,11 @@ import logisticspipes.utils.item.ItemIdentifier;
         modid = "LogisticsPipes",
         name = "Logistics Pipes",
         version = Tags.VERSION,
-        dependencies = "required-after:Forge@[10.12.1.1079,);" + "required-after:BuildCraft|Core@[7.1.34,);"
-                + "required-after:BuildCraft|Transport;"
-                + "required-after:BuildCraft|Silicon;"
-                + "required-after:BuildCraft|Robotics;"
+        dependencies = "required-after:Forge@[10.12.1.1079,);" + "after:BuildCraft|Core@[7.1.34,);"
+                + "after:BuildCraft|Transport;"
+                + "after:BuildCraft|Silicon;"
+                + "after:BuildCraft|Robotics;"
+                + "after:BuildCraft|Factory;"
                 + "required-after:modularui2;"
                 + "required-after:gtnhmixins;"
                 + "required-after:NotEnoughItems;"
@@ -415,7 +416,9 @@ public class LogisticsPipes {
         SimpleServiceLocator.buildCraftProxy.initProxy();
         SimpleServiceLocator.thermalDynamicsProxy.registerPipeInformationProvider();
 
-        SimpleServiceLocator.specialpipeconnection.registerHandler(new TeleportPipes());
+        if (Loader.isModLoaded("BuildCraft|Transport")) {
+            SimpleServiceLocator.specialpipeconnection.registerHandler(new TeleportPipes());
+        }
         SimpleServiceLocator.specialtileconnection.registerHandler(new TesseractConnection());
         SimpleServiceLocator.specialtileconnection.registerHandler(new EnderIOHyperCubeConnection());
         SimpleServiceLocator.specialtileconnection.registerHandler(new EnderIOTransceiverConnection());

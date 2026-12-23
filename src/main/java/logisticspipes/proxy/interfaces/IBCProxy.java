@@ -2,6 +2,7 @@ package logisticspipes.proxy.interfaces;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -67,4 +68,7 @@ public interface IBCProxy {
     boolean isTileGenericPipe(TileEntity tile);
 
     void cleanup();
+
+    /** Whether the stack is the BuildCraft debugger, which prints a tile's NBT on right click. */
+    boolean isDebugger(ItemStack stack);
 }

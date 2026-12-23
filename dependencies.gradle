@@ -1,11 +1,11 @@
 // Add your dependencies here
 
 dependencies {
-    api('com.github.GTNewHorizons:BuildCraft:7.2.0:dev')
 
     implementation('com.github.GTNewHorizons:NotEnoughItems:2.9.0-GTNH:dev')
     implementation("com.github.GTNewHorizons:ModularUI2:2.4.0-1.7.10:dev")
 
+    compileOnly('com.github.GTNewHorizons:BuildCraft:7.2.0:dev') { transitive = false }
     compileOnly('com.github.GTNewHorizons:Applied-Energistics-2-Unofficial:rv3-beta-999-GTNH:api') { transitive = false }
     compileOnly('com.github.GTNewHorizons:Binnie:2.7.0:dev') { transitive = false }
     compileOnly('com.github.GTNewHorizons:EnderCore:0.6.0:dev') { transitive = false }
@@ -30,12 +30,14 @@ dependencies {
     compileOnly('org.projectlombok:lombok:1.18.24') { transitive = false }
     compileOnly('com.github.GTNewHorizons:NotEnoughEnergistics:1.7.32') { transitive = false }
 
+
     annotationProcessor('org.projectlombok:lombok:1.18.24')
 
     testImplementation(platform('org.junit:junit-bom:5.10.2'))
     testImplementation('org.junit.jupiter:junit-jupiter')
     testImplementation("org.junit.platform:junit-platform-launcher")
-    // Headless packet tests load the pipe tile without Forge's optional-interface transformer.
+
+    testImplementation('com.github.GTNewHorizons:BuildCraft:7.2.0:dev') { transitive = false }
     testRuntimeOnly('com.github.GTNewHorizons:OpenComputers:1.12.55-GTNH:api') { transitive = false }
     testRuntimeOnly('curse.maven:cofh-core-69162:2388751') { transitive = false }
 

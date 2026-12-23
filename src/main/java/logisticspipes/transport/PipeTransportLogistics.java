@@ -27,7 +27,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import buildcraft.transport.TravelingItem;
 import logisticspipes.LPConstants;
 import logisticspipes.LogisticsPipes;
 import logisticspipes.api.ILogisticsPowerProvider;
@@ -63,7 +62,6 @@ import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 import logisticspipes.pipes.modulehost.ModuleSlotTargetInformation;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.SimpleServiceLocator;
-import logisticspipes.proxy.buildcraft.LPRoutedBCTravelingItem;
 import logisticspipes.routing.IRouter;
 import logisticspipes.routing.ItemRoutingInformation;
 import logisticspipes.routing.astar.CorridorEdge;
@@ -467,7 +465,7 @@ public class PipeTransportLogistics {
             return false;
         }
         IRouter router = getRoutedPipe().getRouter();
-        if (!(router instanceof JunctionRouter) || container.tilePart.getBCPipePluggable(item.output) != null) {
+        if (!(router instanceof JunctionRouter) || container.tilePart.hasPipePluggable(item.output)) {
             return false;
         }
         RouteLabel route = ((JunctionRouter) router).getRouteFor(
@@ -729,7 +727,7 @@ public class PipeTransportLogistics {
             return null;
         }
         ForgeDirection exit = ForgeDirection.getOrientation(next.exitSide);
-        if (container.tilePart.getBCPipePluggable(exit) != null) {
+        if (container.tilePart.hasPipePluggable(exit)) {
             return null;
         }
         NetworkGraph graph = LPJunctionNetwork.writer().graph();
@@ -1223,35 +1221,6 @@ public class PipeTransportLogistics {
             return information.acceptItem(item, container);
         }
         return false;
-    }
-
-    /**
-     * Accept items from BC
-     */
-    @cpw.mods.fml.common.Optional.Method(modid = "BuildCraft|Transport")
-    public void injectItem(TravelingItem item, ForgeDirection inputOrientation) {
-        if (MainProxy.isServer(getWorld())) {
-            if (item instanceof LPRoutedBCTravelingItem) {
-                ItemRoutingInformation info = ((LPRoutedBCTravelingItem) item).getRoutingInformation();
-                info.setItem(ItemIdentifierStack.getFromStack(item.getItemStack()));
-                LPTravelingItemServer lpItem = new LPTravelingItemServer(info);
-                lpItem.setSpeed(item.getSpeed());
-                this.injectItem(lpItem, inputOrientation);
-            } else {
-                ItemRoutingInformation info = LPRoutedBCTravelingItem.restoreFromExtraNBTData(item);
-                if (info != null) {
-                    info.setItem(ItemIdentifierStack.getFromStack(item.getItemStack()));
-                    LPTravelingItemServer lpItem = new LPTravelingItemServer(info);
-                    lpItem.setSpeed(item.getSpeed());
-                    this.injectItem(lpItem, inputOrientation);
-                } else {
-                    LPTravelingItemServer lpItem = SimpleServiceLocator.routedItemHelper
-                            .createNewTravelItem(item.getItemStack());
-                    lpItem.setSpeed(item.getSpeed());
-                    this.injectItem(lpItem, inputOrientation);
-                }
-            }
-        }
     }
 
     private void dropItem(LPTravelingItemServer item) {

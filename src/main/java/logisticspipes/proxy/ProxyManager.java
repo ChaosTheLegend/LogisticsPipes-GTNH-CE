@@ -20,6 +20,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.MovingObjectPosition;
@@ -40,6 +41,7 @@ import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 import logisticspipes.proxy.binnie.BinnieProxy;
 import logisticspipes.proxy.bs.BetterStorageProxy;
 import logisticspipes.proxy.bs.ICrateStorageProxy;
+import logisticspipes.items.ItemLegacyWrench;
 import logisticspipes.proxy.buildcraft.BuildCraftProxy;
 import logisticspipes.proxy.buildcraft.subproxies.IBCClickResult;
 import logisticspipes.proxy.buildcraft.subproxies.IBCPipePart;
@@ -117,6 +119,9 @@ public class ProxyManager {
             throw new RuntimeException(e);
         }
     }
+
+    /** Where the BuildCraft part of a pipe tile keeps its data; see LPBCTileGenericPipe. */
+    public static final String BC_PIPE_NBT_KEY = "BC_Pipe_NBT";
 
     public static void load() {
         SimpleServiceLocator.setBuildCraftProxy(ProxyManager.getWrappedProxy(
@@ -203,16 +208,31 @@ public class ProxyManager {
                     @Override
                     public IBCTilePart getBCTilePart(LogisticsTileGenericPipe logisticsTileGenericPipe) {
                         return new IBCTilePart() {
+
+                            /**
+                             * Gates, wires and pluggables saved with BuildCraft, kept untouched so they come back when
+                             * BC is installed again.
+                             */
+                            private NBTTagCompound keptBCData;
+
                             @Override
                             public boolean hasBlockingPluggable(ForgeDirection side) {
                                 return false;
                             }
 
                             @Override
-                            public void writeToNBT_LP(NBTTagCompound nbt) {}
+                            public void writeToNBT_LP(NBTTagCompound nbt) {
+                                if (keptBCData != null) {
+                                    nbt.setTag(BC_PIPE_NBT_KEY, keptBCData.copy());
+                                }
+                            }
 
                             @Override
-                            public void readFromNBT_LP(NBTTagCompound nbt) {}
+                            public void readFromNBT_LP(NBTTagCompound nbt) {
+                                keptBCData = nbt.hasKey(BC_PIPE_NBT_KEY)
+                                        ? (NBTTagCompound) nbt.getCompoundTag(BC_PIPE_NBT_KEY).copy()
+                                        : null;
+                            }
 
                             @Override
                             public boolean isSolidOnSide(ForgeDirection side) {
@@ -335,6 +355,11 @@ public class ProxyManager {
                                     }
 
                                     @Override
+                                    public AxisAlignedBB getBoundingBox(ForgeDirection side) {
+                                        return null;
+                                    }
+
+                                    @Override
                                     public Object getOriginal() {
                                         return null;
                                     }
@@ -440,6 +465,11 @@ public class ProxyManager {
 
                     @Override
                     public void cleanup() {}
+
+                    @Override
+                    public boolean isDebugger(ItemStack stack) {
+                        return false;
+                    }
                 },
                 IBCTilePart.class,
                 IBCPipePart.class,
@@ -1022,22 +1052,25 @@ public class ProxyManager {
 
         SimpleServiceLocator.setToolWrenchProxy(ProxyManager.getWrappedProxy(
                 "!IToolWrench", IToolWrenchProxy.class, ToolWrenchProxy.class, new IToolWrenchProxy() {
+                    // without the wrench API only the LP wrench counts as a wrench
+
                     @Override
                     public void wrenchUsed(EntityPlayer entityplayer, int x, int y, int z) {}
 
                     @Override
                     public boolean isWrenchEquipped(EntityPlayer entityplayer) {
-                        return false;
+                        ItemStack held = entityplayer.getCurrentEquippedItem();
+                        return held != null && isWrench(held.getItem());
                     }
 
                     @Override
                     public boolean canWrench(EntityPlayer entityplayer, int x, int y, int z) {
-                        return false;
+                        return isWrenchEquipped(entityplayer);
                     }
 
                     @Override
                     public boolean isWrench(Item item) {
-                        return false;
+                        return item instanceof ItemLegacyWrench;
                     }
                 }));
 

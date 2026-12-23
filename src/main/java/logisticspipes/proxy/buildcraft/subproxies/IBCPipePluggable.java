@@ -2,6 +2,7 @@ package logisticspipes.proxy.buildcraft.subproxies;
 
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import cpw.mods.fml.relauncher.Side;
@@ -14,6 +15,9 @@ public interface IBCPipePluggable {
     ItemStack[] getDropItems(LogisticsTileGenericPipe container);
 
     boolean isBlocking();
+
+    /** The pluggable's box on the given side, for ray tracing; null when there is none. */
+    AxisAlignedBB getBoundingBox(ForgeDirection side);
 
     Object getOriginal();
 

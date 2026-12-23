@@ -13,6 +13,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -20,6 +21,7 @@ import buildcraft.api.robots.DockingStation;
 import buildcraft.api.robots.EntityRobotBase;
 import buildcraft.api.statements.IStatementParameter;
 import buildcraft.api.statements.StatementSlot;
+import buildcraft.api.transport.IPipeTile;
 import buildcraft.api.transport.pluggable.PipePluggable;
 import buildcraft.core.lib.render.FakeBlock;
 import buildcraft.robotics.RobotStationPluggable;
@@ -302,12 +304,18 @@ public class LPBCTileGenericPipe extends TileGenericPipe implements IBCTilePart 
 
             @Override
             public ItemStack[] getDropItems(LogisticsTileGenericPipe container) {
-                return plug.getDropItems(container);
+                // the tile is an IPipeTile through MixinLogisticsTileGenericPipe
+                return plug.getDropItems((IPipeTile) container);
             }
 
             @Override
             public boolean isBlocking() {
                 return plug.isBlocking(pipe.container, sideHit);
+            }
+
+            @Override
+            public AxisAlignedBB getBoundingBox(ForgeDirection side) {
+                return plug.getBoundingBox(side);
             }
 
             @Override

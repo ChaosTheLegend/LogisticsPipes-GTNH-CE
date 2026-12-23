@@ -136,6 +136,11 @@ public class BuildCraftProxy implements IBCProxy {
 
     @Override
     public void initProxy() {
+        if (!IPipeTile.class.isAssignableFrom(LogisticsTileGenericPipe.class)) {
+            // MixinLogisticsTileGenericPipe was not applied: something loaded the tile class before late mixins
+            LogisticsPipes.log.error(
+                    "Logistics pipes are not BuildCraft pipe tiles: gates, pluggables, robots and BC pipes will not see them");
+        }
 
         RedstoneBoardRegistry.instance.registerBoardType(LogisticsRoutingBoardRobotNBT.instance, 16000);
         RobotManager.registerAIRobot(
@@ -519,5 +524,10 @@ public class BuildCraftProxy implements IBCProxy {
     @Override
     public void cleanup() {
         LPRobotConnectionControl.instance.cleanup();
+    }
+
+    @Override
+    public boolean isDebugger(ItemStack stack) {
+        return stack != null && stack.getItem() == BuildCraftCore.debuggerItem;
     }
 }

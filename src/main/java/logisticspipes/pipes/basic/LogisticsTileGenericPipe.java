@@ -33,12 +33,6 @@ import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos;
 import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos;
 
-import buildcraft.api.core.EnumColor;
-import buildcraft.api.transport.IPipe;
-import buildcraft.api.transport.IPipeConnection;
-import buildcraft.api.transport.IPipeTile;
-import buildcraft.api.transport.pluggable.PipePluggable;
-import buildcraft.transport.TileGenericPipe;
 import cofh.api.transport.IItemDuct;
 import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
@@ -96,12 +90,10 @@ import lombok.Getter;
 @Optional.InterfaceList({ @Optional.Interface(modid = "CoFHCore", iface = "cofh.api.transport.IItemDuct"),
         @Optional.Interface(modid = LPConstants.openComputersModID, iface = "li.cil.oc.api.network.ManagedPeripheral"),
         @Optional.Interface(modid = LPConstants.openComputersModID, iface = "li.cil.oc.api.network.Environment"),
-        @Optional.Interface(modid = LPConstants.openComputersModID, iface = "li.cil.oc.api.network.SidedEnvironment"),
-        @Optional.Interface(modid = "BuildCraft|Transport", iface = "buildcraft.api.transport.IPipeTile"),
-        @Optional.Interface(modid = "BuildCraft|Transport", iface = "buildcraft.api.transport.IPipeConnection"), })
+        @Optional.Interface(modid = LPConstants.openComputersModID, iface = "li.cil.oc.api.network.SidedEnvironment"), })
 public class LogisticsTileGenericPipe extends TileEntity
         implements IOCTile, ILPPipeTile, IPipeInformationProvider, IItemDuct, ManagedPeripheral, Environment,
-        SidedEnvironment, IFluidHandler, IPipeTile, ILogicControllerTile, IPipeConnection, IGuiHolder<PosGuiData> {
+        SidedEnvironment, IFluidHandler, ILogicControllerTile, IGuiHolder<PosGuiData> {
 
     public Object OPENPERIPHERAL_IGNORE; // Tell OpenPeripheral to ignore this class
 
@@ -334,7 +326,6 @@ public class LogisticsTileGenericPipe extends TileEntity
         }
     }
 
-    @Override
     public void scheduleNeighborChange() {
         tilePart.scheduleNeighborChange();
         tdPart.scheduleNeighborChange();
@@ -634,20 +625,11 @@ public class LogisticsTileGenericPipe extends TileEntity
     }
 
     /**
-     * Used to determine where BC items can go.
-     */
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public boolean isBCPipeConnected(TileGenericPipe container, ForgeDirection o) {
-        return container.isPipeConnected(o);
-    }
-
-    /**
      * Accepts passive item stacks from external transport APIs.
      * <p>
      * Pattern crafting pipes reject this path because staged ingredients must arrive as routed items carrying the
      * target information that reserved their buffer space.
      */
-    @Override
     public int injectItem(ItemStack payload, boolean doAdd, ForgeDirection from) {
         if (pipe instanceof PipeItemsPatternCraftingLogistics) {
             return 0;
@@ -666,12 +648,6 @@ public class LogisticsTileGenericPipe extends TileEntity
             }
         }
         return 0;
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public int injectItem(ItemStack payload, boolean doAdd, ForgeDirection from, EnumColor color) {
-        return injectItem(payload, doAdd, from);
     }
 
     public boolean isOpaque() {
@@ -926,8 +902,6 @@ public class LogisticsTileGenericPipe extends TileEntity
         }
     }
 
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
     public boolean isPipeConnected(ForgeDirection with) {
         if (worldObj.isRemote) {
             return renderState.pipeConnectionMatrix.isConnected(with);
@@ -993,7 +967,6 @@ public class LogisticsTileGenericPipe extends TileEntity
         return null;
     }
 
-    @Override
     public void scheduleRenderUpdate() {
         refreshRenderState = true;
     }
@@ -1036,12 +1009,6 @@ public class LogisticsTileGenericPipe extends TileEntity
     }
 
     @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public PipeType getPipeType() {
-        return (PipeType) SimpleServiceLocator.buildCraftProxy.getLPPipeType();
-    }
-
-    @Override
     public boolean isInvalid() {
         if (pipe != null && pipe.preventRemove()) {
             return false;
@@ -1057,98 +1024,6 @@ public class LogisticsTileGenericPipe extends TileEntity
     @Override
     public ILPPipe getLPPipe() {
         return pipe;
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public IPipe getPipe() {
-        return (IPipe) tilePart.getBCPipePart().getOriginal();
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public boolean canInjectItems(ForgeDirection from) {
-        return isPipeConnected(from);
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public int x() {
-        return xCoord;
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public int y() {
-        return yCoord;
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public int z() {
-        return zCoord;
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public Block getNeighborBlock(ForgeDirection dir) {
-        return getBlock(dir);
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public TileEntity getNeighborTile(ForgeDirection dir) {
-        return getTile(dir);
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public IPipe getNeighborPipe(ForgeDirection dir) {
-        if (getTile(dir) instanceof IPipeTile) {
-            return ((IPipeTile) getTile(dir)).getPipe();
-        }
-        return null;
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public int getPipeColor() {
-        return 0;
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public PipePluggable getPipePluggable(ForgeDirection direction) {
-        if (tilePart.getBCPipePluggable(direction) == null) {
-            return null;
-        }
-        return (PipePluggable) tilePart.getBCPipePluggable(direction).getOriginal();
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public boolean hasPipePluggable(ForgeDirection direction) {
-        return tilePart.getBCPipePluggable(direction) != null;
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public boolean hasBlockingPluggable(ForgeDirection direction) {
-        if (tilePart.getBCPipePluggable(direction) == null) {
-            return false;
-        }
-        return tilePart.getBCPipePluggable(direction).isBlocking();
-    }
-
-    @Override
-    @Optional.Method(modid = "BuildCraft|Transport")
-    public ConnectOverride overridePipeConnection(PipeType pipeType, ForgeDirection forgeDirection) {
-        if (this.pipe != null && this.pipe.isFluidPipe()) {
-            if (pipeType == PipeType.FLUID) {
-                return ConnectOverride.CONNECT;
-            }
-        }
-        return ConnectOverride.DEFAULT;
     }
 
     @Override

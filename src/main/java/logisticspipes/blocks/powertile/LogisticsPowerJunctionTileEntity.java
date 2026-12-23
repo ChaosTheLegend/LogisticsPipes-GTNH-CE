@@ -45,8 +45,7 @@ import logisticspipes.utils.PlayerCollectionList;
 import lombok.Getter;
 
 @Optional.InterfaceList({ @Optional.Interface(modid = "IC2", iface = "ic2.api.energy.tile.IEnergySink"),
-        @Optional.Interface(modid = "CoFHAPI|energy", iface = "cofh.api.energy.IEnergyHandler"),
-        @Optional.Interface(modid = "BuildCraft|Transport", iface = "buildcraft.api.power.IPowerReceptor"), })
+        @Optional.Interface(modid = "CoFHAPI|energy", iface = "cofh.api.energy.IEnergyHandler"), })
 @CCType(name = "LogisticsPowerJunction")
 public class LogisticsPowerJunctionTileEntity extends LogisticsSolidTileEntity implements IGuiHolder<PosGuiData>,
         ILogisticsPowerProvider, IPowerLevelDisplay, IHeadUpDisplayBlockRendererProvider, IBlockWatchingHandler,

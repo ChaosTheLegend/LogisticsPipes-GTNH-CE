@@ -30,7 +30,6 @@ import net.minecraftforge.event.world.ChunkWatchEvent.UnWatch;
 import net.minecraftforge.event.world.ChunkWatchEvent.Watch;
 import net.minecraftforge.event.world.WorldEvent;
 
-import buildcraft.BuildCraftCore;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent;
@@ -125,7 +124,7 @@ public class LogisticsEventListener {
 
                 if (!event.world.isRemote) {
                     ItemStack heldStack = event.entityPlayer.getHeldItem();
-                    if (heldStack != null && heldStack.getItem() == BuildCraftCore.debuggerItem) {
+                    if (SimpleServiceLocator.buildCraftProxy.isDebugger(heldStack)) {
                         NBTTagCompound compound = new NBTTagCompound();
                         tile.writeToNBT(compound);
                         event.entityPlayer.addChatMessage(new ChatComponentText(compound.toString()));

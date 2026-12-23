@@ -4,9 +4,11 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
 
-import buildcraft.api.tools.IToolWrench;
 
-public class ItemLegacyWrench extends LogisticsItem implements IToolWrench {
+/**
+ * Debug wrench. LP's tool wrench handlers treat it as a wrench; it does not implement any other mod's wrench API.
+ */
+public class ItemLegacyWrench extends LogisticsItem {
 
     @Override
     public int getItemStackLimit() {
@@ -16,16 +18,6 @@ public class ItemLegacyWrench extends LogisticsItem implements IToolWrench {
     @Override
     public CreativeTabs getCreativeTab() {
         return CreativeTabs.tabTools;
-    }
-
-    @Override
-    public boolean canWrench(EntityPlayer player, int x, int y, int z) {
-        return true;
-    }
-
-    @Override
-    public void wrenchUsed(EntityPlayer player, int x, int y, int z) {
-
     }
 
     // a sneak click reaches the block, as with the BuildCraft and GregTech wrenches: shift + wrench on a pipe connects
