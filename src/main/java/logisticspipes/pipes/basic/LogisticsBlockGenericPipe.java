@@ -896,9 +896,8 @@ public class LogisticsBlockGenericPipe extends BlockContainer {
                         }
                     }
                     return true;
-                } else if (SimpleServiceLocator.toolWrenchHandler.isWrench(currentItem.getItem())) {
-                    // Only check the instance at this point. Call the IToolWrench
-                    // interface callbacks for the individual pipe/logic calls
+                } else if (SimpleServiceLocator.toolWrenchHandler.isWrenchEquipped(player)) {
+                    // the individual pipes ask canWrench for this position and report wrenchUsed
                     return pipe.blockActivated(player);
                 }
             if (pipe.canHoldBCParts()) {

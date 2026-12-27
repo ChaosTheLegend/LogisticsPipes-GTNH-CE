@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -41,7 +40,6 @@ import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 import logisticspipes.proxy.binnie.BinnieProxy;
 import logisticspipes.proxy.bs.BetterStorageProxy;
 import logisticspipes.proxy.bs.ICrateStorageProxy;
-import logisticspipes.items.ItemLegacyWrench;
 import logisticspipes.proxy.buildcraft.BuildCraftProxy;
 import logisticspipes.proxy.buildcraft.subproxies.IBCClickResult;
 import logisticspipes.proxy.buildcraft.subproxies.IBCPipePart;
@@ -84,7 +82,6 @@ import logisticspipes.proxy.interfaces.IOpenComputersProxy;
 import logisticspipes.proxy.interfaces.ITDProxy;
 import logisticspipes.proxy.interfaces.IThaumCraftProxy;
 import logisticspipes.proxy.interfaces.IThermalExpansionProxy;
-import logisticspipes.proxy.interfaces.IToolWrenchProxy;
 import logisticspipes.proxy.nei.NEIProxy;
 import logisticspipes.proxy.object3d.interfaces.I3DOperation;
 import logisticspipes.proxy.object3d.interfaces.IBounds;
@@ -1050,29 +1047,7 @@ public class ProxyManager {
                     }
                 }));
 
-        SimpleServiceLocator.setToolWrenchProxy(ProxyManager.getWrappedProxy(
-                "!IToolWrench", IToolWrenchProxy.class, ToolWrenchProxy.class, new IToolWrenchProxy() {
-                    // without the wrench API only the LP wrench counts as a wrench
-
-                    @Override
-                    public void wrenchUsed(EntityPlayer entityplayer, int x, int y, int z) {}
-
-                    @Override
-                    public boolean isWrenchEquipped(EntityPlayer entityplayer) {
-                        ItemStack held = entityplayer.getCurrentEquippedItem();
-                        return held != null && isWrench(held.getItem());
-                    }
-
-                    @Override
-                    public boolean canWrench(EntityPlayer entityplayer, int x, int y, int z) {
-                        return isWrenchEquipped(entityplayer);
-                    }
-
-                    @Override
-                    public boolean isWrench(Item item) {
-                        return item instanceof ItemLegacyWrench;
-                    }
-                }));
+        SimpleServiceLocator.setToolWrenchProxy(new ToolWrenchProxy());
 
         SimpleServiceLocator.setExtraCellsProxy(ProxyManager.getWrappedProxy(
                 "extracells", IExtraCellsProxy.class, ExtraCellsProxy.class, fluid -> true));
